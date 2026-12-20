@@ -1,37 +1,62 @@
 package com.github.cedricrev.elytratoggle.listener;
 
-import com.github.retrooper.packetevents.event.PacketListener;
-import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerInput;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.player.PlayerInputEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
-public class ElytraJumpListener implements PacketListener {
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
-    @Override
-    public void onPacketReceive(PacketReceiveEvent event) {
+public class ElytraJumpListener implements Listener {
 
-        if (event.getPacketType() != PacketType.Play.Client.PLAYER_INPUT)
-            return;
+    private static final int GLIDE_START_GRACE_TICKS = 2;
+
+    private final Map<UUID, Integer> glideStartedAt = new HashMap<>();
+
+    @EventHandler
+    public void onInput(PlayerInputEvent event) {
 
         Player player = event.getPlayer();
 
-        if (!player.hasPermission("elytratoggle.use"))
+        if (!event.getInput().isJump() || player.getCurrentInput().isJump())
             return;
 
-        WrapperPlayClientPlayerInput packet = new WrapperPlayClientPlayerInput(event);
-
-        if (!packet.isJump() || !player.isGliding())
+        if (!player.isGliding() || !player.hasPermission("elytratoggle.use"))
             return;
 
         ItemStack chest = player.getInventory().getChestplate();
         if (chest == null || chest.getType() != Material.ELYTRA)
             return;
 
-        player.setGliding(false);
+        Integer startedAt = glideStartedAt.get(player.getUniqueId());
+        if (startedAt == null || player.getTicksLived() - startedAt < GLIDE_START_GRACE_TICKS)
+            return;
 
+        player.setGliding(false);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onToggleGlide(EntityToggleGlideEvent event) {
+
+        if (!(event.getEntity() instanceof Player player))
+            return;
+
+        if (event.isGliding())
+            glideStartedAt.put(player.getUniqueId(), player.getTicksLived());
+        else
+            glideStartedAt.remove(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        glideStartedAt.remove(event.getPlayer().getUniqueId());
     }
 
 }

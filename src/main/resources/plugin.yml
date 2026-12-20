@@ -5,7 +5,6 @@ api-version: '1.21'
 author: CedricRev
 description: Simple bukkit plugin that toggles elytra midflight using jump key, just like in bedrock.
 website: https://github.com/CedricRev
-depends: [ packetevents ]
 permissions:
   elytratoggle.use:
     description: Allows toggling elytra mid-flight

@@ -16,18 +16,10 @@ repositories {
         name = "sonatype"
         url = "https://oss.sonatype.org/content/groups/public/"
     }
-    maven {
-        url = "https://repo.codemc.io/repository/maven-releases/"
-    }
-
-    maven {
-        url = "https://repo.codemc.io/repository/maven-snapshots/"
-    }
 }
 
 dependencies {
     compileOnly("org.spigotmc:spigot-api:1.21.8-R0.1-SNAPSHOT")
-    compileOnly("com.github.retrooper:packetevents-spigot:2.11.2")
 }
 
 tasks {
