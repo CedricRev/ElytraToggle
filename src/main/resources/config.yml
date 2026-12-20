@@ -1,0 +1,3 @@
+# Also let players stop gliding with gliders other than the elytra.
+# A glider is any item with the minecraft:glider component worn in the slot its equippable component names.
+custom-gliders: false

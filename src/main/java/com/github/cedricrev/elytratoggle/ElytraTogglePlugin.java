@@ -7,7 +7,9 @@ public final class ElytraTogglePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        getServer().getPluginManager().registerEvents(new ElytraJumpListener(), this);
+        saveDefaultConfig();
+        boolean customGliders = getConfig().getBoolean("custom-gliders", false);
+        getServer().getPluginManager().registerEvents(new ElytraJumpListener(customGliders), this);
     }
 
 }

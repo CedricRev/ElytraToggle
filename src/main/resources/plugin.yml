@@ -1,5 +1,5 @@
 name: ElytraToggle
-version: '1.0.1-SNAPSHOT'
+version: '1.0.2'
 main: com.github.cedricrev.elytratoggle.ElytraTogglePlugin
 api-version: '1.21'
 author: CedricRev
